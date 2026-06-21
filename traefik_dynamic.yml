@@ -1,0 +1,32 @@
+http:
+  routers:
+    rest-router:
+      rule: "PathPrefix(`/rest`)"
+      entryPoints:
+        - web
+      service: rest-service
+      middlewares:
+        - rest-strip
+
+    graphql-router:
+      rule: "PathPrefix(`/graphql`)"
+      entryPoints:
+        - web
+      service: graphql-service
+
+  middlewares:
+    rest-strip:
+      stripPrefix:
+        prefixes:
+          - "/rest"
+
+  services:
+    rest-service:
+      loadBalancer:
+        servers:
+          - url: "http://rest-api:8000"
+
+    graphql-service:
+      loadBalancer:
+        servers:
+          - url: "http://graphql-api:8001"

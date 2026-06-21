@@ -1,0 +1,29 @@
+services:
+  rest-api:
+    build: ./rest-api
+    container_name: rest-api
+    volumes:
+      - ./db:/data
+
+  graphql-api:
+    build: ./graphql-api
+    container_name: graphql-api
+    volumes:
+      - ./db:/data
+
+  traefik:
+    image: traefik:v2.10
+    container_name: api-gateway
+    command:
+      - "--api.insecure=true"
+      - "--entrypoints.web.address=:80"
+      - "--providers.file.filename=/etc/traefik/traefik_dynamic.yml"
+      - "--providers.file.watch=true"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "./traefik_dynamic.yml:/etc/traefik/traefik_dynamic.yml:ro"
+    depends_on:
+      - rest-api
+      - graphql-api
